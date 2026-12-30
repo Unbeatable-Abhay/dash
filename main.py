@@ -220,19 +220,26 @@ GITHUB_BASE_URL = "https://api.github.com"
 
 
 def check_github():
+    repos_data = []
+    repo_list = []
+
     headers = {
         "Authorization": f"Bearer {GITHUB_PAT}",
         "Accept": "application/vnd.github+json",
     }
 
-    GITHUB_REPOS = requests.get(f"{GITHUB_BASE_URL}/repos", headers=headers, timeout=10).json()
+    GITHUB_REPOS = requests.get(f"{GITHUB_BASE_URL}/user/repos", headers=headers, timeout=10).json()
+    for repos in GITHUB_REPOS:
+        repo_list.append(repos["full_name"])
 
-    repos_data = []
-    for repo in GITHUB_REPOS:
+    for repos in repo_list:
+        owner = repos.split("/")[0]
+        repo = repos.split("/")[1]
+
         try:
-            info = requests.get(f"{GITHUB_BASE_URL}/repos/{repo}", headers=headers, timeout=10).json()
-            views = requests.get(f"{GITHUB_BASE_URL}/repos/{repo}/traffic/views", headers=headers, timeout=10).json()
-            clones = requests.get(f"{GITHUB_BASE_URL}/repos/{repo}/traffic/clones", headers=headers, timeout=10).json()
+            info = requests.get(f"{GITHUB_BASE_URL}/repos/{owner}/{repo}", headers=headers, timeout=10).json()
+            views = requests.get(f"{GITHUB_BASE_URL}/repos/{owner}/{repo}/traffic/views", headers=headers, timeout=10).json()
+            clones = requests.get(f"{GITHUB_BASE_URL}/repos/{owner}/{repo}/traffic/clones", headers=headers, timeout=10).json()
 
             repos_data.append({
                 "name": repo.split("/")[-1],
