@@ -99,7 +99,7 @@ def compute_health_status(history_list, is_enabled=True):
 
     latest = history_list[0]
     latest_failed = (latest.get("status") is not None and latest.get("status") < 0) or (
-        latest.get("httpStatus") is not None and latest.get("httpStatus") >= 400
+            latest.get("httpStatus") is not None and latest.get("httpStatus") >= 400
     )
 
     if latest_failed:
@@ -182,7 +182,8 @@ def check_tavily():
     plan_usage = response_tavily.get("account", {}).get("plan_usage", None)
     plan_limit = response_tavily.get("account", {}).get("plan_limit", None)
 
-    return {"name": "Tavily api", "used": plan_limit - plan_usage, "total": plan_limit, "resets_in_seconds": seconds_until_midnight()}
+    return {"name": "Tavily api", "used": plan_limit - plan_usage, "total": plan_limit,
+            "resets_in_seconds": seconds_until_midnight()}
 
 
 def check_groq():
@@ -199,22 +200,23 @@ def check_cerebras():
 
 API_TOTAL = [check_tavily, check_groq, check_gemini, check_cerebras]
 
-
 GITHUB_PAT = os.getenv("GITHUB_PAT")
 GITHUB_BASE_URL = "https://api.github.com"
 
-GITHUB_REPOS = [
-    "Unbeatable-Abhay/dash",
-    "Unbeatable-Abhay/portfolio",
-    "Unbeatable-Abhay/sarkarly",
-    "Unbeatable-Abhay/Unbeatable-Abhay",
-    "Unbeatable-Abhay/beru_bot",
-    "Unbeatable-Abhay/Tic_Tac_Toe",
-    "Unbeatable-Abhay/birthday_wisher",
-    "Unbeatable-Abhay/SYNC",
-    "Unbeatable-Abhay/warehoue_manager",
-    "Unbeatable-Abhay/discord_bot",
-]
+
+# GITHUB_REPOS = [
+#     "Unbeatable-Abhay/Unbeatable-Abhay",
+#     "Unbeatable-Abhay/sarkarly_init",
+#     "Unbeatable-Abhay/sarkarly",
+#     "Unbeatable-Abhay/dash",
+#     "Unbeatable-Abhay/portfolio",
+#     "Unbeatable-Abhay/beru_bot",
+#     "Unbeatable-Abhay/SYNC",
+#     "Unbeatable-Abhay/Tic_Tac_Toe",
+#     "Unbeatable-Abhay/discord_bot",
+#     "Unbeatable-Abhay/warehoue_manager",
+#     "Unbeatable-Abhay/birthday_wisher",
+# ]
 
 
 def check_github():
@@ -222,6 +224,9 @@ def check_github():
         "Authorization": f"Bearer {GITHUB_PAT}",
         "Accept": "application/vnd.github+json",
     }
+
+    GITHUB_REPOS = requests.get(f"{GITHUB_BASE_URL}/repos", headers=headers, timeout=10).json()
+
     repos_data = []
     for repo in GITHUB_REPOS:
         try:
